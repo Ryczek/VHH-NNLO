@@ -41,6 +41,16 @@ HEFT_K_AXIS = {
     },
 }
 
+# HEFT K-axis overrides keyed by (process, scan κ key). κ_tt enters only gg → ZHH,
+# so K varies much more than for the other κ.
+HEFT_K_AXIS_BY_KEY = {
+    ("ZHH", "kappa_tt"): {
+        "ylim": (1.25, 2.25),
+        "yticks": (1.5, 2.0),
+        "decimals": 1,
+    },
+}
+
 # SMEFT K-axis overrides keyed by (process, scan WC key).
 SMEFT_K_AXIS = {
     ("WplusHH", "phi"): {

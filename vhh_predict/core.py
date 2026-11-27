@@ -52,9 +52,11 @@ def _sigma_scale_envelope(
 
 def _normalize_kappa(process: str, kappa: Tuple[float, ...]) -> Tuple[float, ...]:
     if process == "ZHH":
-        if len(kappa) != 4:
-            raise ValueError("ZHH needs 4 kappa values (kl, kZ, k2Z, kt)")
-        return tuple(kappa)
+        if len(kappa) == 4:  # κ_tt omitted → SM value 0
+            return (*tuple(float(k) for k in kappa), 0.0)
+        if len(kappa) != 5:
+            raise ValueError("ZHH needs 4 or 5 kappa values (kl, kZ, k2Z, kt[, ktt])")
+        return tuple(float(k) for k in kappa)
     if len(kappa) != 3:
         raise ValueError(f"{process} needs 3 kappa values (kl, kV, k2V)")
     return tuple(kappa[:3])
@@ -156,7 +158,7 @@ def _ratio_scale_envelope(
 
 def sm_kappa(process: str) -> Tuple[float, ...]:
     if process == "ZHH":
-        return (1.0, 1.0, 1.0, 1.0)
+        return (1.0, 1.0, 1.0, 1.0, 0.0)  # κ_tt = 0 in the SM
     return (1.0, 1.0, 1.0)
 
 
@@ -297,8 +299,11 @@ def format_prediction(
         return f"+{up:.4g}/-{down:.4g} (scale)  ±{pdf:.4g} (PDF+αs)"
 
     if analysis.is_zhh:
-        kl, kv, k2v, kt = kappa
-        header = f"{analysis.process} @ {analysis.energy_tev} TeV  κ=({kl:g}, {kv:g}, {k2v:g}, {kt:g})"
+        kl, kv, k2v, kt, ktt = kappa
+        header = (
+            f"{analysis.process} @ {analysis.energy_tev} TeV  "
+            f"κ=({kl:g}, {kv:g}, {k2v:g}, {kt:g}, {ktt:g})"
+        )
     else:
         kl, kv, k2v = kappa[:3]
         header = (
@@ -335,8 +340,8 @@ def spot_check_caption(analysis: VHHAnalysis, kappa: Tuple[float, ...]) -> str:
     """One-line header for spot-check tables."""
     kappa = _normalize_kappa(analysis.process, kappa)
     if analysis.is_zhh:
-        kl, kz, k2z, kt = kappa
-        k_str = f"({kl:g}, {kz:g}, {k2z:g}, {kt:g})"
+        kl, kz, k2z, kt, ktt = kappa
+        k_str = f"({kl:g}, {kz:g}, {k2z:g}, {kt:g}, {ktt:g})"
     else:
         kl, kw, k2w = kappa
         k_str = f"({kl:g}, {kw:g}, {k2w:g})"
@@ -455,7 +460,7 @@ def spot_check_table(
 
 
 SCAN_AXES_W = ("kappa_lambda", "kappa_w", "kappa_2w")
-SCAN_AXES_Z = ("kappa_lambda", "kappa_z", "kappa_2z", "kappa_t")
+SCAN_AXES_Z = ("kappa_lambda", "kappa_z", "kappa_2z", "kappa_t", "kappa_tt")
 
 
 def scan_axes(process: str) -> Tuple[str, ...]:
@@ -475,6 +480,7 @@ def resolve_scan_axis(process: str, axis: str) -> Tuple[int, str]:
             "kappa_2z": (2, "kappa_2z"),
             "kappa_t": (3, "kappa_t"),
             "kappa_kt": (3, "kappa_t"),
+            "kappa_tt": (4, "kappa_tt"),
         }
     elif process in ("WplusHH", "WminusHH"):
         axis_map = {
@@ -493,10 +499,7 @@ def resolve_scan_axis(process: str, axis: str) -> Tuple[int, str]:
 
 def _scan_base_kappa(analysis: VHHAnalysis, fixed_kappa: Optional[Tuple[float, ...]]) -> List[float]:
     if analysis.is_zhh:
-        base = list(fixed_kappa) if fixed_kappa else [1.0, 1.0, 1.0, 1.0]
-        if len(base) != 4:
-            raise ValueError("ZHH needs 4 kappa values (kl, kZ, k2Z, kt)")
-        return base
+        return list(_normalize_kappa("ZHH", fixed_kappa or sm_kappa("ZHH")))
     base = list(fixed_kappa) if fixed_kappa else [1.0, 1.0, 1.0]
     if len(base) != 3:
         raise ValueError(f"{analysis.process} needs 3 kappa values (kl, kW, k2W)")

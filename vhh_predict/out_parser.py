@@ -49,17 +49,20 @@ def kappa_from_filename(path: Path, *, process: str) -> Tuple[float, ...]:
             r"KappaLambda_Value_(?P<kl>[-0-9_]+)_"
             r"KappaV_Value_(?P<kv>[-0-9_]+)_"
             r"Kappa2V_Value_(?P<k2v>[-0-9_]+)"
-            r"(?:_(?:Kappa_t|Kappat)_Value_(?P<kt>[-0-9_]+))?$"
+            r"(?:_(?:Kappa_t|Kappat)_Value_(?P<kt>[-0-9_]+?))?"
+            r"(?:_Kappa_tt_Value_(?P<ktt>[-0-9_]+))?$"
         )
         m = pat.search(name)
         if not m:
             raise ValueError(f"Cannot parse ZHH kappas from {path.name}")
         kt = parse_kappa_token(m.group("kt")) if m.group("kt") else 1.0
+        ktt = parse_kappa_token(m.group("ktt")) if m.group("ktt") else 0.0
         return (
             parse_kappa_token(m.group("kl")),
             parse_kappa_token(m.group("kv")),
             parse_kappa_token(m.group("k2v")),
             kt,
+            ktt,
         )
 
     pat = re.compile(
@@ -100,13 +103,24 @@ def parse_out_central(path: Path, *, process: str) -> OutCentral:
             s = line.strip()
             if not s:
                 continue
+            header = False
             if m := re.search(r"NSET\s*=\s*(-?\d+)", s):
                 nset = int(m.group(1))
+                header = True
             elif m := re.search(r"fact_scale\s+([0-9EeDd+\-.]+)", s):
                 fact_scale = _parse_float(m.group(1))
+                header = True
             elif m := re.search(r"ren_scale\s+([0-9EeDd+\-.]+)", s):
                 ren_scale = _parse_float(m.group(1))
-            elif m := sig_re.search(s):
+                header = True
+            if header:
+                # New (NSET, scale) block: drop values from the previous block, so the
+                # central block is not returned with the preceding block's σ.
+                sig_lo = sig_lo_stat = None
+                sig_nnlo = sig_nnlo_stat = None
+                sig_hhz = sig_hhz_stat = None
+                continue
+            if m := sig_re.search(s):
                 val = _parse_float(m.group(2))
                 err = _parse_float(m.group(3))
                 if m.group(1) == "LO":

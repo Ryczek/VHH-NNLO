@@ -10,8 +10,10 @@ import pandas as pd
 from .analysis import VHHAnalysis, load_analysis
 from .core import Prediction, predict, scan_axes, sm_kappa
 
-# 95% CL exclusion intervals for every HEFT κ (κ_λ, κ_W, κ_Z, κ_2W, κ_2Z, κ_t).
+# 95% CL exclusion intervals for every HEFT κ (κ_λ, κ_W, κ_Z, κ_2W, κ_2Z, κ_t, κ_tt).
 # Used as default scan windows and as the min/max points in §5 benchmark tables.
+# κ_tt: ATLAS HH combination, arXiv:2406.09971 (observed −0.19 < c_tthh < 0.70, all
+# other couplings at their SM values), lower bound rounded to −0.20.
 WILSON_INTERVALS: Dict[str, Tuple[float, float]] = {
     "kappa_lambda": (-0.70, 6.10),
     "kappa_w": (0.85, 1.20),
@@ -19,9 +21,10 @@ WILSON_INTERVALS: Dict[str, Tuple[float, float]] = {
     "kappa_2w": (0.70, 1.30),
     "kappa_2z": (0.70, 1.30),
     "kappa_t": (0.80, 1.20),
+    "kappa_tt": (-0.20, 0.70),
 }
 
-SM_VALUE = 1.0
+SM_VALUE = 1.0  # all κ except κ_tt, whose SM value is 0 (see sm_kappa)
 TABLE_ENERGIES_TEV = (13.6, 14.0)
 
 KAPPA_LATEX = {
@@ -31,6 +34,7 @@ KAPPA_LATEX = {
     "kappa_2w": r"\kappa_{2W}",
     "kappa_2z": r"\kappa_{2Z}",
     "kappa_t": r"\kappa_t",
+    "kappa_tt": r"\kappa_{tt}",
 }
 
 KAPPA_PLAIN = {
@@ -40,23 +44,24 @@ KAPPA_PLAIN = {
     "kappa_2w": "κ_2W",
     "kappa_2z": "κ_2Z",
     "kappa_t": "κ_t",
+    "kappa_tt": "κ_tt",
 }
 
 BOUNDARY_VARIANTS = ("min", "max")
 CHANNELS = ("WplusHH", "WminusHH", "ZHH")
 
 ZHH_TABLE_GROUPS: Tuple[Tuple[str, ...], ...] = (
-    ("kappa_lambda", "kappa_t"),
+    ("kappa_lambda", "kappa_t", "kappa_tt"),
     ("kappa_z", "kappa_2z"),
 )
 
 ZHH_GROUP_TITLES = {
-    ("kappa_lambda", "kappa_t"): r"$\kappa_\lambda$, $\kappa_t$",
+    ("kappa_lambda", "kappa_t", "kappa_tt"): r"$\kappa_\lambda$, $\kappa_t$, $\kappa_{tt}$",
     ("kappa_z", "kappa_2z"): r"$\kappa_Z$, $\kappa_{2Z}$",
 }
 
 ZHH_GROUP_LABELS = {
-    ("kappa_lambda", "kappa_t"): "tab:zhh_HEFT_kl_kt",
+    ("kappa_lambda", "kappa_t", "kappa_tt"): "tab:zhh_HEFT_kl_kt",
     ("kappa_z", "kappa_2z"): "tab:zhh_HEFT_kz_k2z",
 }
 
@@ -284,9 +289,9 @@ def _w_channel_caption(process_name: str) -> str:
 
 
 def _zhh_caption(axes: Sequence[str]) -> str:
-    if tuple(axes) == ("kappa_lambda", "kappa_t"):
+    if tuple(axes) == ("kappa_lambda", "kappa_t", "kappa_tt"):
         kappa_note = (
-            r"the SM and $\kappa_\lambda$, $\kappa_{t}$ at their exclusion boundaries. "
+            r"the SM and $\kappa_\lambda$, $\kappa_{t}$, $\kappa_{tt}$ at their exclusion boundaries. "
             r"All other $\kappa$ parameters are set to their SM values."
         )
     else:

@@ -17,6 +17,7 @@ from .plot_style import (
     CB_SCALE_HATCH,
     DEFAULT_PLOT_STYLE,
     HEFT_K_AXIS,
+    HEFT_K_AXIS_BY_KEY,
     SMEFT_K_AXIS,
     PlotStyle,
 )
@@ -35,6 +36,7 @@ X_LABELS = {
     "kappa_2w": r"$\kappa_{2W}$",
     "kappa_2z": r"$\kappa_{2Z}$",
     "kappa_t": r"$\kappa_{t}$",
+    "kappa_tt": r"$\kappa_{tt}$",
     **{k: f"${_mpl_mathtext(latex)}$" for k, latex in SMEFT_WC_LATEX.items()},
 }
 
@@ -143,6 +145,9 @@ def _k_axis_preset(
         smeft = SMEFT_K_AXIS.get((process, scan_x_key))
         if smeft is not None:
             return smeft
+        heft = HEFT_K_AXIS_BY_KEY.get((process, scan_x_key))
+        if heft is not None:
+            return heft
     return HEFT_K_AXIS.get(process)
 
 

@@ -53,7 +53,7 @@ The editable install (`-e`) is required: the package locates `data/` relative to
 
 Outputs under `results/points/heft/<Process>/<energy>/`, `results/plots/heft/<Process>/<energy>/`, and `results/tables/heft/` (single publication `.tex`).
 
-SM: all $\kappa = 1$.
+SM: all $\kappa = 1$, except $\kappa_{tt} = 0$.
 
 | Symbol | Meaning | $W^\pm HH$ | $ZHH$ |
 |--------|---------|:----------:|:-----:|
@@ -63,13 +63,14 @@ SM: all $\kappa = 1$.
 | $\kappa_{2W}$ | $WHHH$ coupling | ✓ | — |
 | $\kappa_{2Z}$ | $ZZHH$ coupling | — | ✓ |
 | $\kappa_t$ | $tth$ coupling | — | ✓ |
+| $\kappa_{tt}$ | $tthh$ contact coupling, $\mathcal{L} \supset -m_t\,\kappa_{tt}\,h^2/v^2\,\bar t t$ (enters only $gg\to ZHH$) | — | ✓ |
 
 **Tuple order:**
 
 | Process | `KAPPA` / `FIXED_KAPPA` |
 |---------|-------------------------|
 | `WplusHH`, `WminusHH` | `(κ_λ, κ_W, κ_{2W})` |
-| `ZHH` | `(κ_λ, κ_Z, κ_{2Z}, κ_t)` |
+| `ZHH` | `(κ_λ, κ_Z, κ_{2Z}, κ_t, κ_tt)` — a 4-tuple means κ_tt = 0 |
 
 **95% CL exclusion intervals for all HEFT $\kappa$** (`WILSON_INTERVALS` in `vhh_predict/tables.py`; also the default scan / §5 table bounds):
 
@@ -81,6 +82,9 @@ SM: all $\kappa = 1$.
 | $\kappa_{2W}$ | 0.70 | 1 | 1.30 |
 | $\kappa_{2Z}$ | 0.70 | 1 | 1.30 |
 | $\kappa_t$ | 0.80 | 1 | 1.20 |
+| $\kappa_{tt}$ | −0.20 | 0 | 0.70 |
+
+The $\kappa_{tt}$ interval is the observed ATLAS limit ([arXiv:2406.09971](https://arxiv.org/abs/2406.09971), all other couplings at their SM values), with the lower bound rounded from −0.19 to −0.20.
 
 ---
 
@@ -170,9 +174,9 @@ Each process/energy folder holds the closed-form coefficients used by the predic
 **HEFT** — $\sigma = \mathbf{m}(\kappa)^\top \mathbf{A}$ (fb). Central vectors are
 
 - `LO.A_central` and `NNLO.A_central` in `pdf_alpha_s_covariance.json`
-- length **6** for $W^\pm HH$ (all orders) and for $ZHH$ at LO; **18** for $ZHH$ at NNLO (HHZ)
+- length **6** for $W^\pm HH$ (all orders) and for $ZHH$ at LO; **25** for $ZHH$ at NNLO (HHZ); $A_{19}$–$A_{25}$ multiply the monomials containing $\kappa_{tt}$
 - companion keys: `delta_pdf`, `delta_alpha_s`, `C_pdf`, `C_pdf_alphaS`, …
-- scale variations: `A_LO_by_scale` / `A_NNLO_by_scale` in `scale_coefficients.json`, keyed by `"μR,μF"` strings such as `"1,1"`, `"0.5,0.5"`, …
+- scale variations: `A_LO_by_scale` / `A_NNLO_by_scale` in `scale_coefficients.json`, keyed by `"μF,μR"` strings such as `"1,1"`, `"0.5,0.5"`, …
 
 **SMEFT** — $\sigma = \sigma_{\mathrm{SM}} + \mathbf{C}^\top \mathbf{B}$ with $C_i$ in TeV$^{-2}$ and $B_i$ in fb·TeV$^{2}$. Central vectors are
 

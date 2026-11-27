@@ -90,13 +90,13 @@ Path resolution:
 | Process | κ tuple | Scan axes |
 |---------|---------|-----------|
 | `WplusHH`, `WminusHH` | `(κ_λ, κ_W, κ_{2W})` | `kappa_lambda`, `kappa_w`, `kappa_2w` |
-| `ZHH` | `(κ_λ, κ_Z, κ_{2Z}, κ_t)` | `kappa_lambda`, `kappa_z`, `kappa_2z`, `kappa_t` |
+| `ZHH` | `(κ_λ, κ_Z, κ_{2Z}, κ_t, κ_tt)` (4-tuple accepted, κ_tt = 0) | `kappa_lambda`, `kappa_z`, `kappa_2z`, `kappa_t`, `kappa_tt` |
 
-SM: all κ = 1 (`sm_kappa(process)`).
+SM: all κ = 1 except κ_tt = 0 (`sm_kappa(process)`; ZHH → `(1, 1, 1, 1, 0)`). κ_tt (t̄thh contact coupling) enters only gg → ZHH, i.e. the NNLO coefficients A19–A25 of the 25-term ZHH basis (`monomials.py`).
 
 ### Wilson intervals (HEFT)
 
-`WILSON_INTERVALS` in `vhh_predict/tables.py` holds the **95% CL exclusion intervals for every HEFT $\kappa$** ($\kappa_\lambda$, $\kappa_W$, $\kappa_Z$, $\kappa_{2W}$, $\kappa_{2Z}$, $\kappa_t$). They set default scan windows and the min/max columns in the publication benchmark tables.
+`WILSON_INTERVALS` in `vhh_predict/tables.py` holds the **95% CL exclusion intervals for every HEFT $\kappa$** ($\kappa_\lambda$, $\kappa_W$, $\kappa_Z$, $\kappa_{2W}$, $\kappa_{2Z}$, $\kappa_t$, $\kappa_{tt}$). They set default scan windows and the min/max columns in the publication benchmark tables.
 
 ### Simulation (HEFT)
 
@@ -148,7 +148,7 @@ Doc-only interval keys (not scan axes): `phit` ($C_{\varphi t}$), `phiQ3` ($C_{\
 from vhh_predict import load_analysis, predict, scan_and_save, scan_grid_and_save
 
 analysis = load_analysis("ZHH", 14.0)
-p = predict(analysis, (1.0, 1.0, 1.0, 1.0))   # ZHH: 4-tuple κ
+p = predict(analysis, (1.0, 1.0, 1.0, 1.0, 0.0))   # ZHH: (κ_λ, κ_Z, κ_2Z, κ_t, κ_tt)
 scan_data, path = scan_grid_and_save(
     analysis, ("kappa_lambda", "kappa_z"), n_points=40, save=True
 )
